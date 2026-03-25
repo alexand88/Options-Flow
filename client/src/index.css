@@ -1,0 +1,307 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ─── Trading Terminal Palette (dark-first, deep navy/charcoal surfaces) ─── */
+    --background: 220 16% 8%;
+    --foreground: 210 20% 88%;
+
+    --card: 222 18% 11%;
+    --card-foreground: 210 20% 88%;
+
+    --popover: 222 18% 11%;
+    --popover-foreground: 210 20% 88%;
+
+    --primary: 165 64% 44%;          /* teal-green — calls, positive */
+    --primary-foreground: 220 16% 8%;
+
+    --secondary: 222 16% 18%;
+    --secondary-foreground: 210 14% 75%;
+
+    --muted: 222 16% 15%;
+    --muted-foreground: 215 10% 52%;
+
+    --accent: 222 16% 22%;
+    --accent-foreground: 210 20% 88%;
+
+    --destructive: 0 72% 58%;        /* red — puts, negative */
+    --destructive-foreground: 210 20% 88%;
+
+    --border: 220 12% 20%;
+    --input: 220 12% 20%;
+    --ring: 165 64% 44%;
+
+    --radius: 0.5rem;
+
+    /* Custom semantic colors */
+    --color-calls: 165 64% 44%;
+    --color-puts: 0 72% 58%;
+    --color-neutral: 215 10% 52%;
+    --color-highlight-atm: 45 88% 52%;  /* amber for ATM strike row */
+    --color-good: 142 72% 44%;
+    --color-questionable: 38 92% 52%;
+    --color-skip: 0 72% 58%;
+
+    --color-surface-1: 220 16% 8%;
+    --color-surface-2: 222 18% 11%;
+    --color-surface-3: 222 16% 15%;
+    --color-surface-4: 222 16% 18%;
+    --color-border: 220 12% 20%;
+  }
+
+  /* Light mode override */
+  .light {
+    --background: 210 20% 97%;
+    --foreground: 222 18% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 18% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 18% 12%;
+    --primary: 165 72% 36%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 14% 93%;
+    --secondary-foreground: 222 18% 20%;
+    --muted: 210 14% 93%;
+    --muted-foreground: 215 10% 45%;
+    --accent: 210 14% 90%;
+    --accent-foreground: 222 18% 12%;
+    --destructive: 0 84% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 14% 86%;
+    --input: 210 14% 86%;
+    --ring: 165 72% 36%;
+    --color-calls: 165 72% 36%;
+    --color-puts: 0 84% 52%;
+    --color-neutral: 215 10% 45%;
+    --color-highlight-atm: 38 92% 44%;
+    --color-good: 142 72% 36%;
+    --color-questionable: 38 92% 44%;
+    --color-skip: 0 84% 52%;
+    --color-surface-1: 210 20% 97%;
+    --color-surface-2: 0 0% 100%;
+    --color-surface-3: 210 14% 93%;
+    --color-surface-4: 210 14% 90%;
+    --color-border: 210 14% 86%;
+  }
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-body, 'Geist', 'Inter', sans-serif);
+    font-size: 0.875rem;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    overflow-x: hidden;
+  }
+
+  /* Tabular nums for all price/number data */
+  .tabular { font-variant-numeric: tabular-nums lining-nums; }
+}
+
+/* ─── Shimmer skeleton ─── */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 25%,
+    hsl(var(--accent)) 50%,
+    hsl(var(--muted)) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+/* ─── Option chain table ─── */
+.chain-table {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 0.75rem;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.chain-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: hsl(var(--card));
+  padding: 0.5rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.chain-table td {
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid hsl(var(--border) / 0.5);
+  white-space: nowrap;
+}
+
+.chain-table tr:hover td {
+  background: hsl(var(--accent) / 0.6);
+  cursor: pointer;
+}
+
+.chain-table tr.atm-row td {
+  background: hsl(var(--color-highlight-atm) / 0.08);
+}
+
+.chain-table tr.atm-row td.strike-cell {
+  font-weight: 700;
+  color: hsl(var(--color-highlight-atm));
+}
+
+.chain-table tr.highlighted-row td {
+  background: hsl(var(--primary) / 0.07);
+}
+
+/* Strike column */
+.chain-table td.strike-cell {
+  font-weight: 600;
+  text-align: center;
+  background: hsl(var(--muted) / 0.5);
+  position: sticky;
+  /* left: 0; — removed to avoid scroll issues */
+}
+
+/* ─── Liquidity dot ─── */
+.liq-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.liq-good { background: hsl(var(--color-good)); }
+.liq-ok { background: hsl(var(--color-questionable)); }
+.liq-bad { background: hsl(var(--color-skip)); }
+
+/* ─── Verdict badge ─── */
+.verdict-good {
+  background: hsl(var(--color-good) / 0.15);
+  color: hsl(var(--color-good));
+  border: 1px solid hsl(var(--color-good) / 0.3);
+}
+.verdict-questionable {
+  background: hsl(var(--color-questionable) / 0.15);
+  color: hsl(var(--color-questionable));
+  border: 1px solid hsl(var(--color-questionable) / 0.3);
+}
+.verdict-skip {
+  background: hsl(var(--color-skip) / 0.15);
+  color: hsl(var(--color-skip));
+  border: 1px solid hsl(var(--color-skip) / 0.3);
+}
+
+/* ─── Calls / Puts coloring ─── */
+.calls-col { color: hsl(var(--color-calls)); }
+.puts-col { color: hsl(var(--color-puts)); }
+.positive { color: hsl(var(--color-calls)); }
+.negative { color: hsl(var(--color-puts)); }
+.neutral { color: hsl(var(--color-neutral)); }
+
+/* ─── Scrollable area ─── */
+.chain-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: calc(100vh - 280px);
+  overscroll-behavior: contain;
+}
+
+/* ─── Trade mode badge ─── */
+.mode-momentum {
+  background: hsl(274 72% 48% / 0.15);
+  color: hsl(274 72% 68%);
+  border: 1px solid hsl(274 72% 48% / 0.3);
+}
+.mode-swing {
+  background: hsl(200 80% 44% / 0.15);
+  color: hsl(200 80% 64%);
+  border: 1px solid hsl(200 80% 44% / 0.3);
+}
+.mode-moretime {
+  background: hsl(38 92% 52% / 0.15);
+  color: hsl(38 92% 66%);
+  border: 1px solid hsl(38 92% 52% / 0.3);
+}
+
+/* ─── Score bar ─── */
+.score-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: hsl(var(--muted));
+  overflow: hidden;
+}
+.score-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+/* ─── Expiry pill ─── */
+.exp-pill {
+  border-radius: 4px;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.exp-pill:hover { opacity: 0.9; }
+.exp-pill.selected {
+  background: hsl(var(--primary) / 0.2);
+  color: hsl(var(--primary));
+  border-color: hsl(var(--primary) / 0.4);
+}
+.exp-pill.unselected {
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  border-color: hsl(var(--border));
+}
+.exp-pill.unselected:hover {
+  background: hsl(var(--accent));
+  color: hsl(var(--foreground));
+}
+
+/* ─── DTE badges ─── */
+.dte-0dte { background: hsl(0 72% 58% / 0.15); color: hsl(0 72% 68%); border: 1px solid hsl(0 72% 58% / 0.3); }
+.dte-weekly { background: hsl(38 92% 52% / 0.15); color: hsl(38 92% 66%); border: 1px solid hsl(38 92% 52% / 0.3); }
+.dte-monthly { background: hsl(165 64% 44% / 0.15); color: hsl(165 64% 60%); border: 1px solid hsl(165 64% 44% / 0.3); }
+.dte-quarterly { background: hsl(200 80% 44% / 0.15); color: hsl(200 80% 64%); border: 1px solid hsl(200 80% 44% / 0.3); }
+.dte-leaps { background: hsl(274 72% 48% / 0.15); color: hsl(274 72% 68%); border: 1px solid hsl(274 72% 48% / 0.3); }
+
+/* ─── Compare panel ─── */
+.compare-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+}
+
+/* ─── Custom scrollbars ─── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: hsl(var(--background)); }
+::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
